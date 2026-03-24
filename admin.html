@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — راديو ايرو</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="shortcut icon" href="/favicon.ico">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0d0d1a;color:#fff;min-height:100vh}
+.top{background:linear-gradient(135deg,#1a0035,#0d0d1a);padding:18px 20px;text-align:center;border-bottom:2px solid #3a006f}
+h1{font-size:1.8rem;color:#d966ff;margin-bottom:4px;display:flex;align-items:center;justify-content:center;gap:10px}
+.sub{color:#999;font-size:.85rem}
+.user-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:.78rem;color:#aaa;margin-bottom:6px}
+.btn-back{background:transparent;border:1px solid #444;border-radius:6px;color:#aaa;padding:4px 10px;font-size:.75rem;text-decoration:none;transition:.2s}
+.btn-back:hover{border-color:#d966ff;color:#d966ff}
+.btn-logout{background:transparent;border:1px solid #444;border-radius:6px;color:#aaa;cursor:pointer;padding:4px 10px;font-size:.75rem;font-family:inherit;transition:.2s}
+.btn-logout:hover{border-color:#f66;color:#f66}
+.container{max-width:960px;margin:0 auto;padding:20px 14px}
+.card{background:#151525;border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid #222}
+.card-title{font-size:.95rem;color:#d966ff;margin-bottom:16px;font-weight:bold}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat-box{background:#0f0f1f;border-radius:10px;padding:16px;text-align:center;border:1px solid #2a2a3a}
+.stat-num{font-size:2rem;font-weight:bold;color:#d966ff}
+.stat-lbl{font-size:.78rem;color:#888;margin-top:4px}
+
+/* Filter */
+.users-filter{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filter-input{background:#0f0f1f;border:1px solid #333;border-radius:8px;padding:8px 12px;color:#fff;font-size:.85rem;font-family:inherit;outline:none;flex:1;min-width:150px}
+.filter-input:focus{border-color:#d966ff}
+.filter-btn{background:#2a2a3a;border:1px solid #444;border-radius:8px;padding:8px 14px;color:#ccc;cursor:pointer;font-size:.82rem;font-family:inherit;transition:.2s;white-space:nowrap}
+.filter-btn.active{background:#3a006f;border-color:#d966ff;color:#d966ff}
+.filter-btn:hover{border-color:#d966ff;color:#d966ff}
+
+/* Table */
+.table-wrap{overflow-x:auto;max-height:500px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead tr{background:#1a0a2e;position:sticky;top:0;z-index:2}
+th{padding:10px 12px;text-align:right;color:#d966ff;font-weight:600;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #1a1a2a;vertical-align:middle}
+tr:hover td{background:#0f0f1f}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:600}
+.badge-owner{background:#2a1500;color:#ffb74d;border:1px solid #ff9800}
+.badge-admin{background:#3a006f;color:#d966ff;border:1px solid #d966ff}
+.badge-banned-perm{background:#3a0000;color:#f66;border:1px solid #f44}
+.badge-banned-temp{background:#2a1500;color:#ff9800;border:1px solid #ff9800}
+.badge-ok{background:#0a2a0a;color:#4caf50;border:1px solid #4caf50}
+
+/* Gear Button */
+.gear-btn{background:#1e1e30;border:1px solid #3a3a5a;border-radius:8px;color:#aaa;cursor:pointer;padding:6px 10px;font-size:1rem;transition:.2s;line-height:1}
+.gear-btn:hover{background:#2a2a4a;border-color:#d966ff;color:#d966ff}
+
+/* Actions Popup */
+.actions-popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;align-items:center;justify-content:center}
+.actions-popup.open{display:flex}
+.actions-box{background:#151525;border:1px solid #3a006f;border-radius:16px;padding:8px;min-width:240px;max-width:300px;box-shadow:0 12px 40px rgba(0,0,0,.9)}
+.actions-box-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 10px;border-bottom:1px solid #2a2a3a;margin-bottom:6px}
+.actions-box-title{color:#d966ff;font-size:.9rem;font-weight:bold}
+.actions-box-close{background:none;border:none;color:#555;cursor:pointer;font-size:1.1rem;line-height:1;transition:.15s}
+.actions-box-close:hover{color:#f66}
+.dd-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;font-size:.86rem;transition:.15s;white-space:nowrap;border:none;background:none;color:#ddd;width:100%;text-align:right;font-family:inherit;border-radius:8px}
+.dd-item:hover{background:#2a2a3a}
+.dd-item.red{color:#f88}
+.dd-item.red:hover{background:#2a0a0a;color:#faa}
+.dd-item.green{color:#6f6}
+.dd-item.green:hover{background:#0a2a0a;color:#8f8}
+.dd-item.purple{color:#d966ff}
+.dd-item.purple:hover{background:#1a0035}
+.dd-item.orange{color:#ffb74d}
+.dd-item.orange:hover{background:#1a1000}
+.dd-item.blue{color:#64b5f6}
+.dd-item.blue:hover{background:#0a1a2a}
+.dd-item.yellow{color:#fff176}
+.dd-item.yellow:hover{background:#1a1800}
+.dd-sep{height:1px;background:#2a2a3a;margin:4px 8px}
+.dd-note{padding:10px 16px;font-size:.78rem;color:#555;text-align:center}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#151525;border-radius:14px;padding:24px;border:1px solid #3a006f;max-width:400px;width:90%}
+.modal h3{color:#d966ff;margin-bottom:16px;font-size:1rem}
+.modal-field{margin-bottom:12px}
+.modal-field label{display:block;color:#999;font-size:.8rem;margin-bottom:5px}
+.modal-input{width:100%;background:#0f0f1f;border:1px solid #333;border-radius:8px;padding:9px 12px;color:#fff;font-size:.88rem;font-family:inherit;outline:none}
+.modal-input:focus{border-color:#d966ff}
+.modal-btns{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.modal-btn{border:none;border-radius:8px;padding:9px 18px;cursor:pointer;font-size:.88rem;font-family:inherit;transition:.2s}
+.modal-btn-cancel{background:#2a2a3a;color:#aaa}
+.modal-btn-cancel:hover{background:#3a3a4a}
+.modal-btn-ok{background:#d966ff;color:#fff}
+.modal-btn-ok:hover{background:#b833e0}
+.modal-btn-danger{background:#c00;color:#fff}
+.modal-btn-danger:hover{background:#900}
+
+/* Songs */
+.songs-admin-list{max-height:420px;overflow-y:auto}
+.song-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;background:#0f0f1f;margin-bottom:5px;font-size:.82rem}
+.song-row.current-song{background:#0a1f0a;border:1px solid #4caf50;flex-wrap:wrap}
+.song-row-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ddd}
+.song-row-del{background:transparent;border:none;color:#f66;cursor:pointer;font-size:.95rem;padding:2px 6px;border-radius:4px;transition:.15s}
+.song-row-del:hover{background:#2a0a0a}
+.progress-wrap{width:100%;padding:2px 0 4px;display:flex;align-items:center;gap:8px}
+.progress-bar-bg{flex:1;height:5px;background:#1a2a1a;border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#4caf50,#81c784);border-radius:3px;transition:width .5s linear}
+.progress-time{font-size:.7rem;color:#4caf50;white-space:nowrap;min-width:70px;text-align:left}
+
+/* Bot Tokens */
+.bot-token-card{background:#0f0f1f;border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid #2a2a3a}
+.bot-token-label{font-size:.88rem;font-weight:bold;color:#d966ff;margin-bottom:6px}
+.bot-token-value{font-family:monospace;font-size:.78rem;color:#aaa;word-break:break-all;background:#080810;padding:6px 10px;border-radius:6px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.bot-token-copy{background:none;border:1px solid #444;border-radius:5px;color:#aaa;cursor:pointer;padding:3px 8px;font-size:.72rem;white-space:nowrap;transition:.15s}
+.bot-token-copy:hover{border-color:#d966ff;color:#d966ff}
+.bot-token-meta{font-size:.74rem;color:#555;margin-bottom:8px}
+.bot-webhook-row{display:flex;gap:8px;align-items:center}
+.bot-webhook-input{flex:1;background:#080810;border:1px solid #333;border-radius:7px;padding:7px 10px;color:#fff;font-size:.8rem;font-family:inherit;outline:none}
+.bot-webhook-input:focus{border-color:#d966ff}
+.bot-webhook-save{background:#2a006f;border:1px solid #d966ff;border-radius:7px;color:#d966ff;cursor:pointer;padding:7px 14px;font-size:.8rem;font-family:inherit;transition:.2s;white-space:nowrap}
+.bot-webhook-save:hover{background:#3a0090}
+.bot-token-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #1a1a2a}
+.bot-token-del{background:none;border:1px solid #552222;border-radius:6px;color:#f66;cursor:pointer;padding:4px 12px;font-size:.78rem;font-family:inherit;transition:.2s}
+.bot-token-del:hover{background:#2a0a0a}
+.bot-gen-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.bot-gen-input{flex:1;min-width:160px;background:#0f0f1f;border:1px solid #333;border-radius:8px;padding:8px 12px;color:#fff;font-size:.85rem;font-family:inherit;outline:none}
+.bot-gen-input:focus{border-color:#d966ff}
+.bot-gen-btn{background:#d966ff;border:none;border-radius:8px;color:#fff;cursor:pointer;padding:8px 18px;font-size:.85rem;font-family:inherit;transition:.2s;white-space:nowrap}
+.bot-gen-btn:hover{background:#b833e0}
+.bot-stream-box{background:#0f0f1f;border-radius:8px;padding:12px;margin-bottom:16px;font-size:.8rem;color:#888;border:1px solid #2a2a3a}
+.bot-stream-url{color:#64b5f6;word-break:break-all;font-family:monospace;font-size:.78rem}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1e2e;border:1px solid #d966ff;border-radius:10px;padding:11px 22px;color:#fff;font-size:.85rem;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.err{border-color:#f66;color:#f99}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="user-bar">
+    <span id="adminName"></span>
+    <a class="btn-back" href="/">الرئيسية</a>
+    <button class="btn-logout" onclick="doLogout()">تسجيل الخروج</button>
+  </div>
+  <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="30" height="30"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e580ff"/><stop offset="100%" stop-color="#6600bb"/></linearGradient></defs><polygon points="18,2 32,9 32,27 18,34 4,27 4,9" fill="url(#lg)"/><polygon points="18,6 28,11 28,25 18,30 8,25 8,11" fill="#9933ee" opacity="0.45"/><polygon points="18,11 24,14 24,22 18,25 12,22 12,14" fill="#ffffff" opacity="0.12"/><line x1="18" y1="2" x2="4" y2="9" stroke="#ffffff" stroke-width="0.4" opacity="0.3"/><line x1="18" y1="2" x2="32" y2="9" stroke="#ffffff" stroke-width="0.4" opacity="0.3"/><line x1="4" y1="9" x2="18" y2="6" stroke="#ffffff" stroke-width="0.4" opacity="0.25"/><line x1="32" y1="9" x2="18" y2="6" stroke="#ffffff" stroke-width="0.4" opacity="0.25"/><circle cx="18" cy="18" r="4" fill="white" opacity="0.92"/><circle cx="18" cy="18" r="2" fill="#8800cc"/></svg>لوحة التحكم</h1>
+  <p class="sub">إدارة المحطة الإذاعية</p>
+</div>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="card">
+    <div class="card-title">📊 إحصائيات المحطة</div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num" id="stListeners">—</div><div class="stat-lbl">مستمع(ين) الآن</div></div>
+      <div class="stat-box"><div class="stat-num" id="stUsers">—</div><div class="stat-lbl">إجمالي المستخدمين</div></div>
+      <div class="stat-box"><div class="stat-num" id="stBanned">—</div><div class="stat-lbl">محظورون</div></div>
+      <div class="stat-box"><div class="stat-num" id="stSongs">—</div><div class="stat-lbl">أغاني في المكتبة</div></div>
+    </div>
+    <div style="margin-top:14px;text-align:center;color:#888;font-size:.82rem">📡 إذاعات نشطة: <span id="stCurrent" style="color:#d966ff">0</span></div>
+    <div style="margin-top:18px;text-align:center">
+      <button id="maintenanceBtn" onclick="toggleMaintenance()" style="padding:10px 28px;border-radius:10px;border:none;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s">...</button>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div class="card">
+    <div class="card-title">👥 إدارة المستخدمين</div>
+    <div class="users-filter">
+      <input class="filter-input" id="searchInput" placeholder="بحث باسم المستخدم..." oninput="renderUsers()">
+      <button class="filter-btn active" id="fAll" onclick="setFilter('all')">الكل</button>
+      <button class="filter-btn" id="fBanned" onclick="setFilter('banned')">محظورون</button>
+      <button class="filter-btn" id="fNormal" onclick="setFilter('normal')">عاديون</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم المستخدم</th>
+            <th>رفعات / الحد</th>
+            <th>الحالة</th>
+            <th>IP</th>
+            <th>تاريخ التسجيل</th>
+            <th style="text-align:center">إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SONGS -->
+  <div class="card">
+    <div class="card-title">🎵 إدارة الأغاني</div>
+    <div class="songs-admin-list" id="songsAdmin"></div>
+  </div>
+
+  <!-- BOT -->
+  <div class="card">
+    <div class="card-title">🤖 ربط البوت بالإذاعة</div>
+
+    <div class="bot-stream-box">
+      <div style="margin-bottom:6px">رابط البث (أرسله للبوت ليبدأ الاستقبال):</div>
+      <div class="bot-stream-url" id="botStreamUrl">—</div>
+      <button class="bot-token-copy" style="margin-top:8px" onclick="copyText(document.getElementById('botStreamUrl').textContent)">نسخ رابط البث</button>
+    </div>
+
+    <div class="bot-gen-bar">
+      <input class="bot-gen-input" id="botLabelInput" placeholder="اسم البوت (مثال: بوت ديسكورد)" maxlength="50">
+      <button class="bot-gen-btn" onclick="generateToken()">➕ إنشاء توكن جديد</button>
+    </div>
+
+    <div id="botTokensList"><div style="color:#555;text-align:center;padding:18px;font-size:.85rem">لا توجد توكنات بعد</div></div>
+
+    <div style="margin-top:14px;padding:12px;background:#0a0a1a;border-radius:8px;font-size:.78rem;color:#666;line-height:1.7">
+      <strong style="color:#888">كيف يعمل الربط:</strong><br>
+      1. أنشئ توكناً وانسخه للبوت الخاص بك<br>
+      2. البوت يرسل طلب <code style="color:#d966ff">POST /bot/play</code> مع اسم الأغنية → تُضاف للطابور تلقائياً<br>
+      3. البوت يقرأ الطابور عبر <code style="color:#d966ff">GET /bot/queue</code> أو <code style="color:#d966ff">GET /bot/now-playing</code><br>
+      4. إذا أدخلت رابط Webhook، يُرسل السيرفر للبوت تلقائياً اسم الأغنية والطابور عند كل تغيير
+    </div>
+  </div>
+
+</div>
+
+<!-- ACTIONS POPUP -->
+<div class="actions-popup" id="actionsPopup" onclick="if(event.target===this)closeActionsPopup()">
+  <div class="actions-box">
+    <div class="actions-box-header">
+      <span class="actions-box-title" id="actionsPopupTitle">إجراءات</span>
+      <button class="actions-box-close" onclick="closeActionsPopup()">✕</button>
+    </div>
+    <div id="actionsPopupItems"></div>
+  </div>
+</div>
+
+<!-- BAN MODAL -->
+<div class="modal-overlay" id="banModal">
+  <div class="modal">
+    <h3 id="banModalTitle">🚫 حظر المستخدم</h3>
+    <div class="modal-field" id="banDaysField" style="display:none">
+      <label>عدد الأيام</label>
+      <input class="modal-input" type="number" id="banDays" value="7" min="1" max="365">
+    </div>
+    <div class="modal-field">
+      <label>سبب الحظر (اختياري)</label>
+      <input class="modal-input" type="text" id="banReason" placeholder="مثال: انتهاك القواعد">
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-cancel" onclick="closeModal('banModal')">إلغاء</button>
+      <button class="modal-btn modal-btn-danger" onclick="confirmBan()">🚫 تأكيد الحظر</button>
+    </div>
+  </div>
+</div>
+
+<!-- SET LIMIT MODAL -->
+<div class="modal-overlay" id="limitModal">
+  <div class="modal">
+    <h3>🔢 تغيير حد الرفع: <span id="limitTargetName" style="color:#fff"></span></h3>
+    <div class="modal-field">
+      <label>عدد الأغاني المسموح برفعها</label>
+      <input class="modal-input" type="number" id="limitValue" value="2" min="0" max="100">
+    </div>
+    <p style="color:#666;font-size:.78rem;margin-top:6px">الحد الحالي: <span id="limitCurrent" style="color:#d966ff"></span> أغنية</p>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-cancel" onclick="closeModal('limitModal')">إلغاء</button>
+      <button class="modal-btn modal-btn-ok" onclick="confirmSetLimit()">✅ حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE USER MODAL -->
+<div class="modal-overlay" id="delUserModal">
+  <div class="modal">
+    <h3>🗑️ حذف المستخدم: <span id="delTargetName" style="color:#fff"></span></h3>
+    <p style="color:#aaa;font-size:.85rem;margin-bottom:16px">هذا الإجراء لا يمكن التراجع عنه. سيتم حذف الحساب نهائياً.</p>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-cancel" onclick="closeModal('delUserModal')">إلغاء</button>
+      <button class="modal-btn modal-btn-danger" onclick="confirmDeleteUser()">🗑️ حذف نهائياً</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay" id="passModal">
+  <div class="modal">
+    <h3>🔑 كلمة المرور: <span id="passTargetName" style="color:#fff"></span></h3>
+    <div class="modal-field">
+      <label>كلمة المرور</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input class="modal-input" type="text" id="passValue" readonly style="font-family:monospace;letter-spacing:1px;color:#d966ff">
+        <button class="modal-btn modal-btn-ok" style="padding:9px 14px;white-space:nowrap" onclick="copyPassValue()">📋 نسخ</button>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-cancel" onclick="closeModal('passModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let allUsers = [];
+let currentFilter = 'all';
+let banTargetId = null;
+let banType = null;
+let limitTargetId = null;
+let delTargetId = null;
+let myId = null;
+let amOwner = false;
+let activeSongs = [];
+let progressTimer = null;
+
+async function init() {
+  const me = await fetch('/auth/me').then(r => r.json());
+  if (!me.loggedIn || !me.isAdmin) { window.location.href = '/'; return; }
+  myId = me.userId;
+  amOwner = me.isOwner;
+  document.getElementById('adminName').textContent = (me.isOwner ? '👑 ' : '👤 ') + me.username;
+  document.getElementById('botStreamUrl').textContent = window.location.origin + '/stream';
+  loadStats();
+  loadUsers();
+  loadSongs();
+  loadBotTokens();
+  setInterval(loadStats, 5000);
+  setInterval(loadSongs, 8000);
+}
+
+async function loadStats() {
+  try {
+    const d = await fetch('/admin/stats').then(r => r.json());
+    document.getElementById('stListeners').textContent = d.listeners;
+    document.getElementById('stUsers').textContent = d.totalUsers;
+    document.getElementById('stBanned').textContent = d.bannedUsers;
+    document.getElementById('stSongs').textContent = d.totalSongs;
+    document.getElementById('stCurrent').textContent = d.activeBroadcasts || 0;
+    updateMaintenanceBtn(d.maintenanceMode);
+  } catch(e) {}
+}
+
+function updateMaintenanceBtn(isOn) {
+  const btn = document.getElementById('maintenanceBtn');
+  if (!btn) return;
+  if (isOn) {
+    btn.textContent = '🔧 وضع الصيانة: مفعّل — اضغط لإيقافه';
+    btn.style.background = '#c0392b';
+    btn.style.color = '#fff';
+  } else {
+    btn.textContent = '🔧 تفعيل وضع الصيانة';
+    btn.style.background = '#2a2a2a';
+    btn.style.color = '#ccc';
+    btn.style.border = '1px solid #444';
+  }
+}
+
+async function toggleMaintenance() {
+  const btn = document.getElementById('maintenanceBtn');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/admin/maintenance', {method:'POST'}).then(x => x.json());
+    if (r.success) {
+      updateMaintenanceBtn(r.maintenance);
+      showToast(r.maintenance ? '🔧 وضع الصيانة مفعّل — المستخدمون لا يستطيعون الدخول' : '✅ وضع الصيانة معطّل — الموقع متاح');
+    }
+  } catch(e) { showToast('❌ حدث خطأ'); }
+  btn.disabled = false;
+}
+
+async function loadUsers() {
+  try {
+    allUsers = await fetch('/admin/users').then(r => r.json());
+    renderUsers();
+  } catch(e) {}
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  ['fAll','fBanned','fNormal'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(f === 'all' ? 'fAll' : f === 'banned' ? 'fBanned' : 'fNormal').classList.add('active');
+  renderUsers();
+}
+
+function renderUsers() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let users = allUsers.filter(u => {
+    if (q && !u.username.toLowerCase().includes(q)) return false;
+    if (currentFilter === 'banned') return u.ban_type;
+    if (currentFilter === 'normal') return !u.ban_type;
+    return true;
+  });
+
+  const tbody = document.getElementById('usersBody');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#555;padding:24px">لا يوجد مستخدمون</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => {
+    const statusBadge = u.is_owner
+      ? '<span class="badge badge-owner">👑 مالك</span>'
+      : u.is_admin
+        ? '<span class="badge badge-admin">⚙️ أدمن</span>'
+        : u.ban_type === 'perm'
+          ? '<span class="badge badge-banned-perm">🚫 محظور دائم</span>'
+          : u.ban_type === 'temp'
+            ? '<span class="badge badge-banned-temp">⏳ محظور مؤقت</span>'
+            : '<span class="badge badge-ok">✓ عادي</span>';
+
+    const banInfo = (u.ban_reason ? `<br><small style="color:#888;font-size:.7rem">السبب: ${escHtml(u.ban_reason)}</small>` : '') +
+                    (u.ban_until ? `<br><small style="color:#ff9800;font-size:.7rem">حتى: ${new Date(u.ban_until).toLocaleDateString('ar')}</small>` : '');
+
+    const uploadLimitDisplay = u.upload_limit != null ? u.upload_limit : 2;
+    const date = u.created_at ? u.created_at.split('T')[0] : '—';
+
+    return `<tr>
+      <td style="color:#555">${u.id}</td>
+      <td><strong style="color:#ddd">${escHtml(u.username)}</strong></td>
+      <td style="text-align:center;color:#aaa">${u.upload_count} / <span style="color:#d966ff">${uploadLimitDisplay}</span></td>
+      <td>${statusBadge}${banInfo}</td>
+      <td style="color:#555;font-size:.73rem;direction:ltr">${u.ip || '—'}</td>
+      <td style="color:#555;font-size:.73rem">${date}</td>
+      <td style="text-align:center">
+        <button class="gear-btn" onclick="openActionsPopup(${u.id},'${escHtml(u.username)}',${!!u.ban_type},${!!u.is_admin},${!!u.is_owner},${u.upload_limit != null ? u.upload_limit : 2})" title="إجراءات">⚙️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openActionsPopup(id, name, isBanned, isAdmin, isOwner, uploadLimit) {
+  document.getElementById('actionsPopupTitle').textContent = name;
+  const items = document.getElementById('actionsPopupItems');
+  const isSelf = id === myId;
+
+  if (isOwner && !isSelf) {
+    items.innerHTML = `<div class="dd-note">👑 هذا حساب المالك — محمي من جميع الإجراءات</div>`;
+    document.getElementById('actionsPopup').classList.add('open');
+    return;
+  }
+
+  let html = '';
+
+  if (isBanned) {
+    html += `<button class="dd-item green" onclick="unbanUser(${id});closeActionsPopup()">✅ رفع الحظر</button>`;
+  } else if (!isSelf) {
+    if (isAdmin && !amOwner) {
+      html += `<div class="dd-note" style="color:#664">🔒 فقط المالك يمكنه حظر الأدمن</div>`;
+    } else {
+      html += `<button class="dd-item red" onclick="closeActionsPopup();openBanModal(${id},'${name}','perm')">🔴 حظر دائم</button>`;
+      html += `<button class="dd-item orange" onclick="closeActionsPopup();openBanModal(${id},'${name}','temp')">⏳ حظر مؤقت</button>`;
+    }
+  }
+
+  if (html) html += '<div class="dd-sep"></div>';
+  html += `<button class="dd-item blue" onclick="closeActionsPopup();openLimitModal(${id},'${name}',${uploadLimit})">🔢 تغيير حد الرفع</button>`;
+
+  if (!isAdmin) {
+    html += `<button class="dd-item purple" onclick="promoteUser(${id},'${name}');closeActionsPopup()">⬆️ ترقية لأدمن</button>`;
+  } else if (amOwner && !isOwner) {
+    html += `<button class="dd-item yellow" onclick="demoteUser(${id},'${name}');closeActionsPopup()">⬇️ تخفيض لمستخدم عادي</button>`;
+  }
+
+  if (!isOwner) {
+    const canSeePass = !isAdmin || amOwner;
+    if (canSeePass) {
+      html += '<div class="dd-sep"></div>';
+      html += `<button class="dd-item blue" onclick="closeActionsPopup();showPassword(${id},'${name}')">🔑 عرض كلمة المرور</button>`;
+    }
+  }
+
+  if (!isSelf) {
+    const canDelete = !isAdmin || amOwner;
+    if (canDelete) {
+      html += '<div class="dd-sep"></div>';
+      html += `<button class="dd-item red" onclick="closeActionsPopup();openDelUser(${id},'${name}')">🗑️ حذف الحساب</button>`;
+    } else {
+      html += '<div class="dd-sep"></div>';
+      html += `<div class="dd-note" style="color:#664">🔒 فقط المالك يمكنه حذف الأدمن</div>`;
+    }
+  }
+
+  items.innerHTML = html;
+  document.getElementById('actionsPopup').classList.add('open');
+}
+
+function closeActionsPopup() {
+  document.getElementById('actionsPopup').classList.remove('open');
+}
+
+function openBanModal(id, name, type) {
+  banTargetId = id;
+  banType = type;
+  document.getElementById('banModalTitle').textContent = type === 'perm'
+    ? `🔴 حظر دائم: ${name}`
+    : `⏳ حظر مؤقت: ${name}`;
+  document.getElementById('banDaysField').style.display = type === 'temp' ? 'block' : 'none';
+  document.getElementById('banReason').value = '';
+  document.getElementById('banDays').value = '7';
+  document.getElementById('banModal').classList.add('open');
+}
+
+async function confirmBan() {
+  const reason = document.getElementById('banReason').value.trim();
+  const days = document.getElementById('banDays').value;
+  try {
+    const r = await fetch('/admin/ban/' + banTargetId, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ type: banType, reason, days })
+    }).then(r => r.json());
+    closeModal('banModal');
+    if (r.success) { showToast('✅ تم الحظر'); loadUsers(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ في الاتصال', true); }
+}
+
+async function unbanUser(id) {
+  try {
+    const r = await fetch('/admin/unban/' + id, { method: 'POST' }).then(r => r.json());
+    if (r.success) { showToast('✅ تم رفع الحظر'); loadUsers(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+function openLimitModal(id, name, currentLimit) {
+  limitTargetId = id;
+  document.getElementById('limitTargetName').textContent = name;
+  document.getElementById('limitValue').value = currentLimit;
+  document.getElementById('limitCurrent').textContent = currentLimit;
+  document.getElementById('limitModal').classList.add('open');
+}
+
+async function confirmSetLimit() {
+  const val = parseInt(document.getElementById('limitValue').value);
+  if (isNaN(val) || val < 0) { showToast('أدخل رقماً صحيحاً', true); return; }
+  try {
+    const r = await fetch('/admin/set-limit/' + limitTargetId, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ limit: val })
+    }).then(r => r.json());
+    closeModal('limitModal');
+    if (r.success) { showToast('✅ تم تغيير الحد'); loadUsers(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+async function promoteUser(id, name) {
+  if (!confirm('ترقية "' + name + '" إلى أدمن؟')) return;
+  try {
+    const r = await fetch('/admin/promote/' + id, { method: 'POST' }).then(r => r.json());
+    if (r.success) { showToast('✅ تمت الترقية'); loadUsers(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+async function demoteUser(id, name) {
+  if (!confirm('تخفيض "' + name + '" إلى مستخدم عادي؟')) return;
+  try {
+    const r = await fetch('/admin/demote/' + id, { method: 'POST' }).then(r => r.json());
+    if (r.success) { showToast('✅ تم التخفيض'); loadUsers(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+function openDelUser(id, name) {
+  delTargetId = id;
+  document.getElementById('delTargetName').textContent = name;
+  document.getElementById('delUserModal').classList.add('open');
+}
+
+async function confirmDeleteUser() {
+  try {
+    const r = await fetch('/admin/user/' + delTargetId, { method: 'DELETE' }).then(r => r.json());
+    closeModal('delUserModal');
+    if (r.success) { showToast('✅ تم حذف المستخدم'); loadUsers(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+function fmtTime(sec) {
+  if (!sec || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function updateProgressBars() {
+  const now = Date.now() / 1000;
+  activeSongs.forEach(s => {
+    const elapsed = s.elapsed + (now - s.fetchTime);
+    const duration = s.duration;
+    const pct = duration > 0 ? Math.min(100, (elapsed / duration) * 100) : 0;
+    const remaining = duration > 0 ? Math.max(0, duration - elapsed) : 0;
+    const fill = document.getElementById('pf_' + s.userId);
+    const timeEl = document.getElementById('pt_' + s.userId);
+    if (fill) fill.style.width = pct.toFixed(1) + '%';
+    if (timeEl) timeEl.textContent = duration > 0
+      ? fmtTime(elapsed) + ' / ' + fmtTime(duration)
+      : 'يُبث الآن';
+  });
+}
+
+async function loadSongs() {
+  try {
+    const d = await fetch('/admin/songs').then(r => r.json());
+    const el = document.getElementById('songsAdmin');
+    if (!d.songs || !d.songs.length) {
+      el.innerHTML = '<div style="color:#555;text-align:center;padding:18px;font-size:.85rem">لا توجد أغاني</div>';
+      activeSongs = [];
+      return;
+    }
+
+    const fetchTime = Date.now() / 1000;
+    activeSongs = d.songs
+      .filter(s => s.isCurrent)
+      .map(s => ({ userId: s.userId, elapsed: s.elapsed, duration: s.duration, fetchTime }));
+
+    el.innerHTML = d.songs.map(s => {
+      const display = s.name.replace(/^yt_temp_\d+_/, '').replace(/^\d+-/, '');
+      const isTemp  = s.name.startsWith('yt_temp_');
+      const pct = s.duration > 0 ? Math.min(100, (s.elapsed / s.duration) * 100).toFixed(1) : 0;
+      const timeStr = s.duration > 0 ? fmtTime(s.elapsed) + ' / ' + fmtTime(s.duration) : 'يُبث الآن';
+
+      const progressBar = s.isCurrent ? `
+        <div class="progress-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="pf_${s.userId}" style="width:${pct}%"></div>
+          </div>
+          <span class="progress-time" id="pt_${s.userId}">${timeStr}</span>
+        </div>` : '';
+
+      return `<div class="song-row${s.isCurrent ? ' current-song' : ''}">
+        <span>${s.isCurrent ? '🟢' : (isTemp ? '🟡' : '🎵')}</span>
+        <span class="song-row-name" style="${isTemp ? 'color:#ff9800' : ''}">${isTemp ? '[يوتيوب] ' : ''}${escHtml(display)}</span>
+        <span style="font-size:.72rem;color:#555;white-space:nowrap;margin-right:4px">— ${escHtml(s.username)}</span>
+        ${s.isCurrent
+          ? '<span style="color:#4caf50;font-size:.72rem;white-space:nowrap">يُبث الآن</span>'
+          : `<button class="song-row-del" onclick="adminDelSong(${s.userId},'${encodeURIComponent(s.name)}')" title="حذف">✕</button>`}
+        ${progressBar}
+      </div>`;
+    }).join('');
+
+    if (progressTimer) clearInterval(progressTimer);
+    if (activeSongs.length) {
+      progressTimer = setInterval(updateProgressBars, 1000);
+    }
+  } catch(e) {}
+}
+
+async function adminDelSong(uid, enc) {
+  if (!confirm('حذف هذه الأغنية؟')) return;
+  try {
+    const r = await fetch('/admin/song/' + uid + '/' + enc, { method: 'DELETE' }).then(r => r.json());
+    if (r.success) { showToast('✅ تم حذف الأغنية'); loadSongs(); loadStats(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+async function showPassword(id, name) {
+  try {
+    const r = await fetch('/admin/user/' + id + '/password').then(r => r.json());
+    if (!r.success) { showToast(r.error || 'فشل', true); return; }
+    document.getElementById('passTargetName').textContent = name;
+    document.getElementById('passValue').value = r.password;
+    document.getElementById('passModal').classList.add('open');
+  } catch(e) { showToast('خطأ في الاتصال', true); }
+}
+
+function copyPassValue() {
+  const v = document.getElementById('passValue').value;
+  navigator.clipboard.writeText(v).then(() => showToast('✅ تم نسخ كلمة المرور')).catch(() => {});
+}
+
+// ── Bot Token Management ──────────────────────────────────────
+
+async function loadBotTokens() {
+  try {
+    const d = await fetch('/bot/token').then(r => r.json());
+    const el = document.getElementById('botTokensList');
+    if (!d.success || !d.tokens.length) {
+      el.innerHTML = '<div style="color:#555;text-align:center;padding:18px;font-size:.85rem">لا توجد توكنات بعد. أنشئ توكناً لربط بوتك.</div>';
+      return;
+    }
+    el.innerHTML = d.tokens.map(t => {
+      const created = t.created_at ? t.created_at.split('T')[0] : '—';
+      const lastUsed = t.last_used ? t.last_used.replace('T', ' ').substring(0, 16) : 'لم يُستخدم بعد';
+      return `<div class="bot-token-card">
+        <div class="bot-token-label">🤖 ${escHtml(t.label)}</div>
+        <div class="bot-token-value">
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(t.token)}</span>
+          <button class="bot-token-copy" onclick="copyText('${escHtml(t.token)}')">نسخ</button>
+        </div>
+        <div class="bot-token-meta">
+          تاريخ الإنشاء: ${created} &nbsp;|&nbsp; آخر استخدام: ${escHtml(lastUsed)}
+        </div>
+        <div style="font-size:.78rem;color:#888;margin-bottom:6px">رابط Webhook (اختياري — السيرفر سيرسل إليه اسم الأغنية والطابور عند كل تغيير):</div>
+        <div class="bot-webhook-row">
+          <input class="bot-webhook-input" id="wh_${t.id}" value="${escHtml(t.webhook_url || '')}" placeholder="https://yourbot.example.com/radio-update">
+          <button class="bot-webhook-save" onclick="saveWebhook(${t.id})">حفظ</button>
+        </div>
+        <div class="bot-token-footer">
+          <div style="font-size:.74rem;color:#555">
+            <span style="color:#64b5f6">?token=${escHtml(t.token.substring(0,12))}...</span>
+          </div>
+          <button class="bot-token-del" onclick="deleteToken(${t.id})">🗑️ حذف التوكن</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function generateToken() {
+  const label = document.getElementById('botLabelInput').value.trim() || 'البوت الرئيسي';
+  try {
+    const r = await fetch('/bot/token/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ label })
+    }).then(r => r.json());
+    if (r.success) {
+      showToast('✅ تم إنشاء التوكن');
+      document.getElementById('botLabelInput').value = '';
+      loadBotTokens();
+    } else {
+      showToast(r.error || 'فشل', true);
+    }
+  } catch(e) { showToast('خطأ في الاتصال', true); }
+}
+
+async function saveWebhook(tokenId) {
+  const url = document.getElementById('wh_' + tokenId).value.trim();
+  try {
+    const r = await fetch('/bot/token/' + tokenId + '/webhook', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ webhook_url: url })
+    }).then(r => r.json());
+    if (r.success) showToast('✅ ' + (url ? 'تم حفظ رابط الـ Webhook' : 'تم حذف الـ Webhook'));
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+async function deleteToken(tokenId) {
+  if (!confirm('حذف هذا التوكن؟ لن يتمكن البوت من الاتصال بعدها.')) return;
+  try {
+    const r = await fetch('/bot/token/' + tokenId, { method: 'DELETE' }).then(r => r.json());
+    if (r.success) { showToast('✅ تم حذف التوكن'); loadBotTokens(); }
+    else showToast(r.error || 'فشل', true);
+  } catch(e) { showToast('خطأ', true); }
+}
+
+function copyText(text) {
+  if (!text || text === '—') return;
+  navigator.clipboard.writeText(text).then(() => showToast('✅ تم النسخ')).catch(() => {
+    const el = document.createElement('textarea');
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    showToast('✅ تم النسخ');
+  });
+}
+
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+async function doLogout() {
+  await fetch('/auth/logout', { method: 'POST' });
+  window.location.href = '/login';
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+init();
+</script>
+</body>
+</html>

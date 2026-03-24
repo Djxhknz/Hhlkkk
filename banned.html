@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محطتنا الإذاعية — محظور</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0d0d1a;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#151525;border:1px solid #3a0000;border-radius:18px;padding:40px 32px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.icon{font-size:4rem;margin-bottom:16px}
+.site-name{color:#d966ff;font-size:.85rem;margin-bottom:20px;opacity:.7}
+h2{color:#f44;font-size:1.5rem;margin-bottom:12px}
+
+.type-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 18px;border-radius:20px;font-size:.85rem;font-weight:bold;margin-bottom:24px}
+.type-badge.perm{background:#3a0000;color:#ff6b6b;border:1px solid #f44}
+.type-badge.temp{background:#2a1500;color:#ffcc02;border:1px solid #ff9800}
+
+.reason-box{background:#0f0f1f;border:1px solid #2a2a3a;border-radius:10px;padding:14px 18px;margin-bottom:22px;font-size:.9rem;color:#ccc;text-align:right;line-height:1.8}
+.reason-label{font-size:.75rem;color:#888;margin-bottom:4px}
+.reason-text{color:#eee}
+
+.days-remaining{margin-bottom:8px}
+.days-num{font-size:3rem;font-weight:bold;color:#ffcc02;line-height:1}
+.days-lbl{font-size:.85rem;color:#ff9800;margin-top:4px}
+
+.countdown{background:#1a1500;border:1px solid #3a2a00;border-radius:10px;padding:14px;margin-bottom:22px}
+.countdown-title{font-size:.75rem;color:#888;margin-bottom:8px}
+.countdown-time{font-size:1.2rem;font-weight:bold;color:#ffcc02;letter-spacing:2px;font-variant-numeric:tabular-nums}
+
+.sub{color:#777;font-size:.82rem;margin-bottom:28px;line-height:1.7}
+.btn{padding:11px 28px;border:none;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.9rem;background:#1e1e30;color:#aaa;border:1px solid #333;transition:.2s}
+.btn:hover{background:#2a2a3a;border-color:#d966ff;color:#d966ff}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🚫</div>
+  <div class="site-name">📻 (:</div>
+  <h2>تم حظرك من المحطة</h2>
+  <div class="type-badge" id="typeBadge"></div>
+
+  <div class="reason-box" id="reasonBox"></div>
+
+  <div id="tempSection" style="display:none">
+    <div class="countdown">
+      <div class="countdown-title">الوقت المتبقي للحظر</div>
+      <div class="days-remaining">
+        <div class="days-num" id="daysNum">—</div>
+        <div class="days-lbl" id="daysLbl">يوم متبقي</div>
+      </div>
+      <div class="countdown-time" id="countdownTime">— : — : —</div>
+    </div>
+  </div>
+
+  <p class="sub" id="subMsg"></p>
+  <button class="btn" onclick="window.location.href='/login'">العودة لصفحة الدخول</button>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const type = params.get('type');
+const reason = params.get('reason') || '';
+const until = params.get('until');
+
+const typeBadge = document.getElementById('typeBadge');
+const reasonBox = document.getElementById('reasonBox');
+const sub = document.getElementById('subMsg');
+
+if (type === 'perm') {
+  typeBadge.className = 'type-badge perm';
+  typeBadge.innerHTML = '🔴 حظر دائم';
+  reasonBox.innerHTML = `<div class="reason-label">السبب</div><div class="reason-text">${reason || 'لم يُحدَّد سبب'}</div>`;
+  sub.textContent = 'هذا الحظر دائم. تواصل مع الإدارة إذا كنت تعتقد أنه خطأ.';
+
+} else if (type === 'temp') {
+  typeBadge.className = 'type-badge temp';
+  typeBadge.innerHTML = '⏳ حظر مؤقت';
+  reasonBox.innerHTML = `<div class="reason-label">السبب</div><div class="reason-text">${reason || 'لم يُحدَّد سبب'}</div>`;
+  sub.textContent = 'سيُرفع الحظر تلقائياً عند انتهاء المدة المحددة.';
+  document.getElementById('tempSection').style.display = 'block';
+
+  const endDate = new Date(until);
+
+  function updateCountdown() {
+    const now = new Date();
+    const diff = endDate - now;
+
+    if (diff <= 0) {
+      document.getElementById('daysNum').textContent = '0';
+      document.getElementById('daysLbl').textContent = 'يوم متبقي';
+      document.getElementById('countdownTime').textContent = 'انتهى الحظر — يمكنك الدخول الآن';
+      document.getElementById('countdownTime').style.color = '#4caf50';
+      document.getElementById('countdownTime').style.fontSize = '.9rem';
+      return;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    document.getElementById('daysNum').textContent = days;
+    document.getElementById('daysLbl').textContent = days === 1 ? 'يوم متبقي' : days === 0 ? 'أقل من يوم' : 'يوم متبقٍ';
+
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('countdownTime').textContent = `${pad(hours)} : ${pad(minutes)} : ${pad(seconds)}`;
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+</script>
+</body>
+</html>

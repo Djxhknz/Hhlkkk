@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>راديو ايرو — محطتي الإذاعية</title>
+<meta name="description" content="راديو ايرو — بث موسيقاك الخاصة على مدار الساعة 24/7">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="shortcut icon" href="/favicon.ico">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0d0d1a;color:#fff;min-height:100vh}
+.top{background:linear-gradient(135deg,#1a0035,#0d0d1a);padding:18px 20px;text-align:center;border-bottom:2px solid #3a006f;position:relative}
+h1{font-size:2rem;color:#d966ff;margin-bottom:4px;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:10px}
+.sub{color:#999;font-size:.85rem}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:#2a002a;border:1px solid #d966ff;border-radius:20px;padding:4px 14px;font-size:.78rem;color:#d966ff;margin-top:8px}
+.user-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:.78rem;color:#aaa;margin-bottom:6px}
+.btn-logout{background:transparent;border:1px solid #444;border-radius:6px;color:#aaa;cursor:pointer;padding:4px 10px;font-size:.75rem;font-family:inherit;transition:.2s}
+.btn-logout:hover{border-color:#f66;color:#f66}
+.upload-quota{font-size:.75rem;color:#888;margin-top:6px;text-align:center}
+.upload-quota span{color:#d966ff;font-weight:bold}
+.dot{width:8px;height:8px;background:#f44;border-radius:50%;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.container{max-width:720px;margin:0 auto;padding:20px 14px}
+.card{background:#151525;border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid #222}
+.card-title{font-size:.9rem;color:#d966ff;margin-bottom:14px;font-weight:bold}
+
+/* Player */
+#playBtn{background:#d966ff;color:#fff;border:none;border-radius:50px;padding:12px 30px;font-size:1rem;cursor:pointer;transition:.2s;width:100%;font-family:inherit}
+#playBtn:hover{background:#b833e0}
+#playBtn.playing{background:#4caf50}
+.now-playing{color:#d966ff;font-size:.82rem;min-height:18px;margin-top:8px;text-align:center}
+.listeners-count{color:#777;font-size:.75rem;text-align:center;margin-top:4px}
+.stream-row{display:flex;gap:6px;margin-top:12px;align-items:center}
+.stream-box{flex:1;background:#0f0f1f;border:1px solid #333;border-radius:7px;padding:8px 10px;color:#888;font-size:.73rem;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbtn{border:none;border-radius:7px;cursor:pointer;font-size:.78rem;padding:8px 10px;font-family:inherit;transition:.2s;white-space:nowrap;flex-shrink:0}
+.s-copy{background:#2a2a3a;color:#ccc}.s-copy:hover{background:#3a3a4a}.s-copy.ok{background:#4caf50;color:#fff}
+.s-open{background:#1e88e5;color:#fff}.s-open:hover{background:#1565c0}
+
+/* Bot Token Card */
+.bot-token-input-row{display:flex;gap:8px;margin-top:4px}
+.bot-token-field{flex:1;background:#0f0f1f;border:1px solid #333;border-radius:8px;padding:9px 12px;color:#fff;font-size:.85rem;font-family:monospace;outline:none;direction:ltr;text-align:left}
+.bot-token-field:focus{border-color:#d966ff}
+.bot-save-btn{background:#d966ff;border:none;border-radius:8px;color:#fff;cursor:pointer;padding:9px 16px;font-size:.85rem;font-family:inherit;transition:.2s;white-space:nowrap}
+.bot-save-btn:hover{background:#b833e0}
+.bot-saved-row{display:flex;gap:8px;align-items:center;margin-top:10px;background:#0a0a1a;border-radius:8px;padding:8px 12px;border:1px solid #2a1a3a}
+.bot-saved-label{font-size:.75rem;color:#888;white-space:nowrap}
+.bot-saved-val{flex:1;font-size:.75rem;color:#a070cc;font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
+.bot-copy-btn{border:none;border-radius:6px;cursor:pointer;padding:4px 10px;font-size:.73rem;font-family:inherit;background:#2a2a3a;color:#ccc;transition:.2s;white-space:nowrap}
+.bot-copy-btn:hover{background:#3a3a4a}.bot-copy-btn.ok{background:#4caf50;color:#fff}
+.bot-del-btn{border:none;border-radius:6px;cursor:pointer;padding:4px 8px;font-size:.73rem;background:transparent;color:#f66;transition:.2s}
+.bot-del-btn:hover{background:#2a0a0a}
+.bot-status{font-size:.75rem;margin-top:6px;min-height:14px;text-align:center}
+
+/* YouTube search */
+.yt-input-row{display:flex;gap:8px}
+.yt-input{flex:1;background:#0f0f1f;border:1px solid #333;border-radius:8px;padding:10px 12px;color:#fff;font-size:.9rem;font-family:inherit;outline:none}
+.yt-input:focus{border-color:#d966ff}
+.yt-search-btn{background:#f00;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:.9rem;font-family:inherit;white-space:nowrap}
+.yt-search-btn:hover{background:#c00}
+.yt-results{margin-top:12px;max-height:280px;overflow-y:auto}
+.yt-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;background:#0f0f1f;margin-bottom:6px;transition:.15s}
+.yt-item:hover{background:#1a0a2e}
+.yt-thumb{width:60px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0}
+.yt-info{flex:1;min-width:0}
+.yt-title{font-size:.82rem;color:#ddd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yt-dur{font-size:.72rem;color:#888;margin-top:2px}
+.yt-add-btn{background:#4caf50;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:.85rem;flex-shrink:0}
+.yt-add-btn:hover{background:#388e3c}
+.yt-add-btn.adding{background:#ff9800}
+.yt-add-btn.added{background:#607d8b}
+.yt-msg{color:#aaa;font-size:.82rem;margin-top:8px;text-align:center;min-height:16px}
+
+/* Upload */
+.upload-area{border:2px dashed #333;border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:.2s;background:#0f0f1f}
+.upload-area:hover{border-color:#d966ff}
+.upload-area input{display:none}
+.upload-label{color:#bbb;font-size:.88rem;cursor:pointer;display:block}
+.progress{height:3px;background:#d966ff;border-radius:2px;width:0;transition:width .3s;margin-top:6px}
+.upstatus{text-align:center;font-size:.78rem;color:#aaa;margin-top:6px;min-height:16px}
+
+/* Playlist */
+.songs-list{max-height:260px;overflow-y:auto}
+.song-item{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:7px;background:#0f0f1f;margin-bottom:5px;font-size:.82rem}
+.song-item.current{background:#1a2a1a;border:1px solid #4caf50}
+.song-icon{font-size:.9rem;flex-shrink:0;width:18px;text-align:center}
+.song-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ddd}
+.song-name.temp{color:#ff9800}
+.song-del{background:transparent;border:none;color:#f66;cursor:pointer;font-size:.9rem;flex-shrink:0}
+.song-del:hover{color:#f44}
+.empty{color:#555;text-align:center;padding:18px;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="user-bar">
+    <span id="userInfo"></span>
+    <a id="adminLink" href="/admin" style="display:none;background:#3a006f;border:1px solid #d966ff;border-radius:6px;color:#d966ff;padding:4px 10px;font-size:.75rem;text-decoration:none;transition:.2s">⚙️ لوحة الأدمن</a>
+    <button class="btn-logout" onclick="doLogout()">تسجيل الخروج</button>
+  </div>
+  <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e580ff"/><stop offset="100%" stop-color="#6600bb"/></linearGradient></defs><polygon points="18,2 32,9 32,27 18,34 4,27 4,9" fill="url(#lg)"/><polygon points="18,6 28,11 28,25 18,30 8,25 8,11" fill="#9933ee" opacity="0.45"/><polygon points="18,11 24,14 24,22 18,25 12,22 12,14" fill="#ffffff" opacity="0.12"/><line x1="18" y1="2" x2="4" y2="9" stroke="#ffffff" stroke-width="0.4" opacity="0.3"/><line x1="18" y1="2" x2="32" y2="9" stroke="#ffffff" stroke-width="0.4" opacity="0.3"/><line x1="4" y1="9" x2="18" y2="6" stroke="#ffffff" stroke-width="0.4" opacity="0.25"/><line x1="32" y1="9" x2="18" y2="6" stroke="#ffffff" stroke-width="0.4" opacity="0.25"/><circle cx="18" cy="18" r="4" fill="white" opacity="0.92"/><circle cx="18" cy="18" r="2" fill="#8800cc"/></svg>راديو ايرو</h1>
+  <p class="sub">بث مباشر خاص — 24/7</p>
+  <div class="live-badge"><span class="dot"></span> ON AIR</div>
+</div>
+<div class="container">
+
+  <!-- PLAYER -->
+  <div class="card">
+    <div class="card-title">🎙️ البث المباشر</div>
+    <button id="playBtn" onclick="togglePlay()">▶ استمع للبث الآن</button>
+    <div class="now-playing" id="nowPlaying">—</div>
+    <div class="listeners-count" id="listenersEl"></div>
+    <div class="stream-row">
+      <div class="stream-box" id="streamBox"></div>
+      <button class="sbtn s-copy" id="copyBtn" onclick="copyLink()">📋 نسخ</button>
+      <button class="sbtn s-open" onclick="openStream()">🔗 فتح</button>
+    </div>
+  </div>
+
+  <!-- BOT TOKEN -->
+  <div class="card">
+    <div class="card-title">🤖 توكن البوت الخاص بك</div>
+    <p style="font-size:.8rem;color:#888;margin-bottom:12px">ضع توكن البوت</p>
+    <div class="bot-token-input-row">
+      <input class="bot-token-field" id="botTokenInput" placeholder="أدخل توكن البوت هنا..." maxlength="200" onkeydown="if(event.key==='Enter')saveBotToken()">
+      <button class="bot-save-btn" onclick="saveBotToken()">حفظ</button>
+    </div>
+    <div class="bot-status" id="botStatus"></div>
+    <div class="bot-saved-row" id="botSavedRow" style="display:none">
+      <span class="bot-saved-label">✅ التوكن:</span>
+      <span class="bot-saved-val" id="botSavedVal"></span>
+      <button class="bot-del-btn" onclick="deleteBotToken()" title="حذف التوكن">✕</button>
+    </div>
+    <div id="botUrlBlock" style="display:none;margin-top:10px">
+      <div style="font-size:.75rem;color:#888;margin-bottom:5px">بس كده البوت تم ربطه</div>
+      <div style="display:flex;gap:8px;align-items:center;background:#0a0a1a;border-radius:8px;padding:8px 12px;border:1px solid #3a006f">
+        <span class="bot-saved-val" id="botUrlVal" style="color:#64b5f6"></span>
+        <button class="bot-copy-btn" id="botCopyBtn" onclick="copyBotUrl()" style="flex-shrink:0">📋 نسخ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE SEARCH -->
+  <div class="card">
+    <div class="card-title">🔴 إضافة من يوتيوب</div>
+    <div class="yt-input-row">
+      <input class="yt-input" id="ytQuery" placeholder="ابحث عن أغنية..." onkeydown="if(event.key==='Enter')ytSearch()">
+      <button class="yt-search-btn" onclick="ytSearch()">بحث</button>
+    </div>
+    <div class="yt-results" id="ytResults"></div>
+    <div class="yt-msg" id="ytMsg"></div>
+    <div id="ytProgressWrap" style="display:none;margin-top:8px">
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:#888;margin-bottom:4px">
+        <span id="ytProgressLabel" style="color:#d966ff;font-weight:bold">0%</span>
+        <span id="ytSpeedLabel" style="color:#aaa"></span>
+        <span id="ytEtaLabel" style="color:#aaa"></span>
+      </div>
+      <div style="background:#1a1a2e;border-radius:4px;height:7px;overflow:hidden">
+        <div id="ytProgressBar" style="height:100%;background:linear-gradient(90deg,#d966ff,#9933ff);border-radius:4px;width:0%;transition:width .5s ease"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="card" id="uploadCard">
+    <div class="card-title">⬆️ رفع أغنية <span id="quotaLabel" style="font-size:.75rem;color:#888;font-weight:normal"></span></div>
+    <div class="upload-area">
+      <input type="file" id="fileInput" accept="audio/*" onchange="handleFiles(this.files)">
+      <label class="upload-label" for="fileInput" id="fileLabel">📂 اضغط لاختيار ملف صوتي<br><small style="color:#555">MP3 · WAV · OGG · FLAC · M4A</small></label>
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="upstatus" id="upStatus"></div>
+  </div>
+
+  <!-- PLAYLIST -->
+  <div class="card">
+    <div class="card-title">📋 قائمة الأغاني</div>
+    <div class="songs-list" id="songsList"><div class="empty">لا توجد أغاني بعد</div></div>
+  </div>
+
+</div>
+<audio id="radioAudio" preload="none"></audio>
+<script>
+let audio = document.getElementById('radioAudio');
+let playing = false;
+let streamUrl = '';
+let myUploadCount = 0;
+let myUploadLimit = 2;
+
+// ── User info ──
+async function loadUserInfo() {
+  try {
+    let r = await fetch('/auth/me');
+    let d = await r.json();
+    if (!d.loggedIn) { window.location.href = '/login'; return; }
+    document.getElementById('userInfo').textContent = '👤 ' + d.username;
+    if (d.isAdmin || d.isOwner) document.getElementById('adminLink').style.display = 'inline-block';
+    myUploadCount = d.uploadCount;
+    myUploadLimit = d.uploadLimit;
+    streamUrl = window.location.origin + '/stream/u/' + d.userId;
+    document.getElementById('streamBox').textContent = streamUrl;
+    updateQuotaLabel();
+  } catch(e) {}
+}
+
+function updateQuotaLabel() {
+  let lbl = document.getElementById('quotaLabel');
+  let card = document.getElementById('uploadCard');
+  let remaining = myUploadLimit - myUploadCount;
+  if (remaining <= 0) {
+    lbl.textContent = '(وصلت للحد الأقصى)';
+    lbl.style.color = '#f66';
+    card.style.opacity = '0.5';
+    document.getElementById('fileInput').disabled = true;
+  } else {
+    lbl.textContent = '(' + myUploadCount + '/' + myUploadLimit + ')';
+    lbl.style.color = '#888';
+    card.style.opacity = '1';
+    document.getElementById('fileInput').disabled = false;
+  }
+}
+
+async function doLogout() {
+  await fetch('/auth/logout', { method: 'POST' });
+  window.location.href = '/login';
+}
+
+async function loadBotToken() {
+  try {
+    const d = await fetch('/bot/my-token').then(r => r.json());
+    if (d.success && d.token) {
+      showSavedToken(d.token);
+    }
+  } catch(e) {}
+}
+
+function showSavedToken(token) {
+  const botUrl = window.location.origin + '/bot/connect?token=' + encodeURIComponent(token);
+  document.getElementById('botSavedVal').textContent = token;
+  document.getElementById('botSavedRow').style.display = 'flex';
+  document.getElementById('botUrlVal').textContent = botUrl;
+  document.getElementById('botUrlBlock').style.display = 'block';
+  document.getElementById('botTokenInput').value = '';
+  document.getElementById('botStatus').textContent = '';
+}
+
+async function saveBotToken() {
+  const token = document.getElementById('botTokenInput').value.trim();
+  const status = document.getElementById('botStatus');
+  if (!token) { status.style.color = '#f66'; status.textContent = 'أدخل التوكن أولاً'; return; }
+  try {
+    const r = await fetch('/bot/set-token', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ token })
+    }).then(r => r.json());
+    if (r.success) {
+      status.style.color = '#4caf50';
+      status.textContent = r.message;
+      showSavedToken(token);
+    } else {
+      status.style.color = '#f66';
+      status.textContent = r.error || 'فشل الحفظ';
+    }
+  } catch(e) { status.style.color = '#f66'; status.textContent = 'خطأ في الاتصال'; }
+}
+
+function copyBotUrl() {
+  const val = document.getElementById('botUrlVal').textContent;
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => {
+    const btn = document.getElementById('botCopyBtn');
+    btn.textContent = '✅ تم';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = '📋 نسخ'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+async function deleteBotToken() {
+  if (!confirm('حذف توكن البوت؟')) return;
+  try {
+    await fetch('/bot/my-token', { method: 'DELETE' });
+    document.getElementById('botSavedRow').style.display = 'none';
+    document.getElementById('botUrlBlock').style.display = 'none';
+    document.getElementById('botSavedVal').textContent = '';
+    document.getElementById('botUrlVal').textContent = '';
+    document.getElementById('botStatus').style.color = '#888';
+    document.getElementById('botStatus').textContent = 'تم حذف التوكن';
+    document.getElementById('botTokenInput').value = '';
+  } catch(e) {}
+}
+
+async function init() {
+  try {
+    let r = await fetch('/api/page-init');
+    let d = await r.json();
+    if (!d.loggedIn) { window.location.href = '/login'; return; }
+    document.getElementById('userInfo').textContent = '👤 ' + d.username;
+    if (d.isAdmin || d.isOwner) document.getElementById('adminLink').style.display = 'inline-block';
+    myUploadCount = d.uploadCount;
+    myUploadLimit = d.uploadLimit;
+    streamUrl = window.location.origin + '/stream/u/' + d.userId;
+    document.getElementById('streamBox').textContent = streamUrl;
+    updateQuotaLabel();
+    if (d.botToken) showSavedToken(d.botToken);
+    let np = document.getElementById('nowPlaying');
+    if (d.nowPlaying.song) {
+      np.textContent = d.nowPlaying.isTemp ? '🟡 (يوتيوب) ' + d.nowPlaying.song : '🎵 ' + d.nowPlaying.song;
+      lastSong = d.nowPlaying.song;
+    } else { np.textContent = '—'; }
+    document.getElementById('listenersEl').textContent = d.nowPlaying.listeners > 0 ? '👥 ' + d.nowPlaying.listeners + ' مستمع(ين)' : '';
+    let list = document.getElementById('songsList');
+    if (!d.playlist.songs.length) { list.innerHTML = '<div class="empty">لا توجد أغاني بعد</div>'; }
+    else {
+      list.innerHTML = d.playlist.songs.map(s => {
+        let isCurrent = s === d.playlist.current;
+        let isTemp = s.startsWith('yt_temp_');
+        let displayName = s.replace(/^yt_temp_\d+_/, '').replace(/^\d+-/, '');
+        return '<div class="song-item' + (isCurrent ? ' current' : '') + '">' +
+          '<span class="song-icon">' + (isCurrent ? '🟢' : (isTemp ? '🟡' : '🎵')) + '</span>' +
+          '<span class="song-name' + (isTemp ? ' temp' : '') + '">' + (isTemp ? '[مؤقت] ' : '') + displayName + '</span>' +
+          (isCurrent ? '' : '<button class="song-del" onclick="deleteSong(\'' + encodeURIComponent(s) + '\')" title="حذف">✕</button>') +
+          '</div>';
+      }).join('');
+    }
+  } catch(e) {}
+}
+init();
+
+// ── Player ──
+function togglePlay() {
+  let btn = document.getElementById('playBtn');
+  if (!playing) {
+    audio.src = streamUrl + '?t=' + Date.now();
+    audio.play();
+    btn.textContent = '⏹ إيقاف البث';
+    btn.classList.add('playing');
+    playing = true;
+  } else {
+    audio.pause(); audio.src = '';
+    btn.textContent = '▶ استمع للبث الآن';
+    btn.classList.remove('playing');
+    playing = false;
+  }
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(streamUrl).then(() => {
+    let b = document.getElementById('copyBtn');
+    b.textContent = '✅ تم';
+    b.classList.add('ok');
+    setTimeout(() => { b.textContent = '📋 نسخ'; b.classList.remove('ok'); }, 2000);
+  });
+}
+function openStream() { window.open(streamUrl, '_blank'); }
+
+// ── Now Playing polling ──
+let lastSong = null;
+async function pollNowPlaying() {
+  try {
+    let r = await fetch('/now-playing');
+    let d = await r.json();
+    let np = document.getElementById('nowPlaying');
+    if (d.song) {
+      np.textContent = d.isTemp ? '🟡 (يوتيوب) ' + d.song : '🎵 ' + d.song;
+    } else {
+      np.textContent = '—';
+    }
+    document.getElementById('listenersEl').textContent = d.listeners > 0 ? '👥 ' + d.listeners + ' مستمع(ين)' : '';
+    if (d.song !== lastSong) { lastSong = d.song; loadPlaylist(); }
+  } catch(e) {}
+}
+setInterval(pollNowPlaying, 2000);
+setInterval(loadPlaylist, 5000);
+pollNowPlaying();
+
+// ── Playlist ──
+async function loadPlaylist() {
+  let r = await fetch('/playlist');
+  let d = await r.json();
+  let list = document.getElementById('songsList');
+  if (!d.songs.length) { list.innerHTML = '<div class="empty">لا توجد أغاني بعد</div>'; return; }
+  list.innerHTML = d.songs.map(s => {
+    let isCurrent = s === d.current;
+    let isTemp = s.startsWith('yt_temp_');
+    let displayName = s.replace(/^yt_temp_\d+_/, '').replace(/^\d+-/, '');
+    return '<div class="song-item' + (isCurrent ? ' current' : '') + '">' +
+      '<span class="song-icon">' + (isCurrent ? '🟢' : (isTemp ? '🟡' : '🎵')) + '</span>' +
+      '<span class="song-name' + (isTemp ? ' temp' : '') + '">' + (isTemp ? '[مؤقت] ' : '') + displayName + '</span>' +
+      (isCurrent ? '' : '<button class="song-del" onclick="deleteSong(\'' + encodeURIComponent(s) + '\')" title="حذف">✕</button>') +
+      '</div>';
+  }).join('');
+}
+
+async function deleteSong(enc) {
+  await fetch('/song/' + enc, { method: 'DELETE' });
+  loadPlaylist();
+}
+
+// ── Upload ──
+async function handleFiles(files) {
+  if (!files.length) return;
+  if (myUploadCount >= myUploadLimit) {
+    document.getElementById('upStatus').textContent = '❌ وصلت للحد الأقصى (' + myUploadLimit + ' أغاني)';
+    return;
+  }
+  let lbl = document.getElementById('fileLabel'), st = document.getElementById('upStatus'), prg = document.getElementById('progress');
+  for (let i = 0; i < files.length; i++) {
+    st.textContent = 'رفع: ' + files[i].name;
+    prg.style.width = ((i / files.length) * 100) + '%';
+    let form = new FormData();
+    form.append('song', files[i]);
+    let resp = await fetch('/upload', { method: 'POST', body: form });
+    let rd = await resp.json();
+    if (!rd.success) {
+      st.textContent = '❌ ' + (rd.error || 'فشل الرفع');
+      prg.style.width = '0';
+      document.getElementById('fileInput').value = '';
+      return;
+    }
+    myUploadCount = rd.uploadCount || myUploadCount + 1;
+    updateQuotaLabel();
+  }
+  prg.style.width = '100%';
+  st.textContent = '✅ تم الرفع!';
+  document.getElementById('fileInput').value = '';
+  lbl.innerHTML = '📂 اضغط لاختيار ملف صوتي<br><small style="color:#555">MP3 · WAV · OGG · FLAC · M4A</small>';
+  setTimeout(() => { prg.style.width = '0'; st.textContent = ''; }, 2000);
+  loadPlaylist();
+}
+
+// ── YouTube Search ──
+let ytResults = [];
+async function ytSearch() {
+  let q = document.getElementById('ytQuery').value.trim();
+  if (!q) return;
+  let msg = document.getElementById('ytMsg');
+  let res = document.getElementById('ytResults');
+  msg.textContent = '🔍 جارٍ البحث...';
+  res.innerHTML = '';
+  try {
+    let r = await fetch('/yt-search?q=' + encodeURIComponent(q));
+    ytResults = await r.json();
+    if (!ytResults.length) { msg.textContent = 'لا توجد نتائج'; return; }
+    msg.textContent = '';
+    res.innerHTML = ytResults.map((v, i) =>
+      '<div class="yt-item">' +
+      '<img class="yt-thumb" src="' + v.thumbnail + '" onerror="this.style.display=\'none\'">' +
+      '<div class="yt-info"><div class="yt-title">' + v.title + '</div>' +
+      '<div class="yt-dur">⏱ ' + (v.duration || '?') + '</div></div>' +
+      '<button class="yt-add-btn" id="ytbtn' + i + '" onclick="ytAdd(' + i + ')">✔ إضافة</button>' +
+      '</div>'
+    ).join('');
+  } catch(e) { msg.textContent = 'خطأ في البحث'; }
+}
+
+async function ytAdd(i) {
+  let v = ytResults[i];
+  let btn = document.getElementById('ytbtn' + i);
+  btn.textContent = '⏳';
+  btn.className = 'yt-add-btn adding';
+  btn.disabled = true;
+  let msg = document.getElementById('ytMsg');
+  let wrap = document.getElementById('ytProgressWrap');
+  let bar = document.getElementById('ytProgressBar');
+  let pLabel = document.getElementById('ytProgressLabel');
+  let sLabel = document.getElementById('ytSpeedLabel');
+  let eLabel = document.getElementById('ytEtaLabel');
+
+  msg.textContent = '⏬ جارٍ التنزيل: ' + v.title;
+  wrap.style.display = 'block';
+  bar.style.width = '0%';
+  pLabel.textContent = '0%';
+  sLabel.textContent = '';
+  eLabel.textContent = '';
+
+  try {
+    let r = await fetch('/yt-add', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id: v.id, title: v.title})
+    });
+    let d = await r.json();
+    if (d.success) {
+      let pollInterval = setInterval(async () => {
+        try {
+          let pr = await fetch('/yt-progress/' + encodeURIComponent(d.filename));
+          let pd = await pr.json();
+
+          if (pd.error) {
+            clearInterval(pollInterval);
+            wrap.style.display = 'none';
+            btn.textContent = '❌ فشل';
+            btn.className = 'yt-add-btn';
+            msg.textContent = '❌ فشل التنزيل، حاول مرة أخرى';
+            return;
+          }
+
+          let pct = pd.percent || 0;
+          bar.style.width = pct + '%';
+          pLabel.textContent = pct.toFixed(1) + '%';
+          sLabel.textContent = pd.speed ? '⚡ ' + pd.speed : '';
+          eLabel.textContent = (pd.eta && pd.eta !== 'Unknown') ? '⏱ ' + pd.eta : '';
+
+          if (pd.done) {
+            clearInterval(pollInterval);
+            bar.style.width = '100%';
+            pLabel.textContent = '100%';
+            sLabel.textContent = '';
+            eLabel.textContent = '';
+            setTimeout(() => { wrap.style.display = 'none'; }, 2000);
+            btn.textContent = '✅ تم';
+            btn.className = 'yt-add-btn added';
+            msg.textContent = '✅ جاهزة في القائمة وستُبث بعد الأغنية الحالية';
+            loadPlaylist();
+          }
+        } catch(e) {}
+      }, 800);
+      // Timeout after 5 minutes
+      setTimeout(() => {
+        clearInterval(pollInterval);
+        if (btn.className.includes('adding')) {
+          wrap.style.display = 'none';
+          btn.textContent = '❌';
+          msg.textContent = 'انتهت المهلة، حاول مرة أخرى';
+        }
+      }, 300000);
+    } else {
+      wrap.style.display = 'none';
+      btn.textContent = '❌ فشل';
+      msg.textContent = 'فشل الإضافة';
+    }
+  } catch(e) {
+    wrap.style.display = 'none';
+    btn.textContent = '❌';
+    msg.textContent = 'خطأ';
+  }
+}
+
+</script>
+</body>
+</html>
